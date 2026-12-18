@@ -1,8 +1,19 @@
-# Intake Guard
+# Abby Care Intake Guard
 
 Flags Medicaid intake packet inconsistencies with cited evidence and routes exceptions to human review queues.
 
-Status: Working prototype. Stack: Python, SQLite, FastAPI optional.
+**Status:** Working prototype | **Stack:** Python, SQLite, FastAPI optional | **Run:** `PYTHONPATH=src python3 -m intake_guard.cli packet_0001`
+
+[Problem](#problem-and-use-case) · [Architecture](#system-architecture) · [Capabilities](#core-capabilities) · [Quickstart](#quickstart) · [Benchmarks](#benchmarks-and-evaluation) · [Limits](#limits-and-next-steps)
+
+## Problem And Use Case
+
+Family caregiver intake packets combine eligibility letters, care plans, caregiver certification, prior authorization, and visit logs. A packet can look complete while billed hours exceed authorized hours, certification has expired, or visit dates fall outside the authorization window. Operations, nursing, and billing teams each own a different slice of that risk.
+
+* **Primary user**: Intake, operations, nurse review, and billing teams handling Medicaid family caregiver packets
+* **Decision supported**: Whether a packet can clear automatically, or which human queue should review a specific inconsistency before billing
+* **Edge cases planted**: Expired certification, hours above authorization, overlapping visits, dates outside the authorization window, identity mismatch, missing signature, diagnosis mismatch, visit verification gaps, stale rule version
+* **Success measure**: Planted error recall by type, false flag rate on clean packets, routing accuracy, citation span precision, and review latency
 
 ## System Architecture
 
@@ -50,6 +61,15 @@ Extraction finds labeled fields and visit rows with exact source spans. Versione
 * **Cited evidence on every flag**: Each flag carries a rule id, severity, plain reason, and evidence spans that contain the cited values.
 * **Offline benchmark**: The full suite runs with the Python standard library, a fixed seed, and no API key.
 
+## Failure Modes And Guardrails
+
+* **Complete packet with wrong values**: Cross document checks compare fields across the full packet instead of trusting one document at a time
+* **State rule drift**: Versioned rule packs record which synthetic rule version judged each packet
+* **Billing before review**: High severity billing risks route to billing hold instead of auto clear
+* **Clinical overreach**: The system routes exceptions for human review and makes no clinical or coverage decision
+* **Evidence free flags**: Every flag carries a rule id, a plain reason, and exact source spans
+* **Clean packet friction**: False flag rate on clean packets is measured as a first class metric
+
 ## Tech Stack
 
 | Layer | Choice | Reason |
@@ -71,8 +91,8 @@ Python 3.11 or later. No API key and no network access are required for the core
 ### Local Setup
 
 ```bash
-git clone https://github.com/stack-overflow-survivor/care-intake-guard.git
-cd care-intake-guard
+git clone https://github.com/stack-overflow-survivor/abby-care-intake-guard.git
+cd abby-care-intake-guard
 python3 data/generate_fixtures.py
 PYTHONPATH=src python3 -m unittest discover -s tests
 python3 evals/run_benchmark.py
@@ -140,3 +160,15 @@ care_intake_guard/
     sample_response.json
   tests/
 ```
+
+## Limits And Next Steps
+
+* **Synthetic evidence**: Packets use labeled phrasing and fictional rule values, so scores prove check logic rather than real Medicaid policy accuracy
+* **Document variety**: Scanned forms, handwriting, portal exports, and payer specific layouts need stronger extraction before production use
+* **Rule governance**: Real rule packs need clinical, compliance, and payer review with version approval history
+* **Next step one**: Add layout aware document parsing with field confidence and reviewer correction capture
+* **Next step two**: Measure queue time saved and overturn rate by rule so weak rules get tuned or removed
+
+Built by Aravind Kumar. More systems at github.com/stack-overflow-survivor
+
+Part of a public AI engineering portfolio covering serving, agents, retrieval, and evaluation.
