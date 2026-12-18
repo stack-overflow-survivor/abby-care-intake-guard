@@ -6,7 +6,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from intake_guard.dataset import ERROR_TYPES, build_dataset
-from intake_guard.extract import ExtractedPacket
+from intake_guard.extract import ExtractedPacket, extract_fields
+from intake_guard.schemas import Document
 
 
 class DatasetTests(unittest.TestCase):
@@ -51,6 +52,16 @@ class ExtractTests(unittest.TestCase):
             for item in extracted.fields:
                 self.assertIn(item.value, item.span_text)
                 self.assertGreater(item.span_end, item.span_start)
+
+    def test_fractional_hours_keep_their_decimal_part(self):
+        document = Document(
+            source_id="doc_hours", packet_id="packet_x",
+            document_type="prior_authorization", title="Hours",
+            text="Authorized hours per week: 19.25. Billed hours total: 20.5.",
+        )
+        values = {item.name: item.value for item in extract_fields(document)}
+        self.assertEqual(values["authorized_hours"], "19.25")
+        self.assertEqual(values["billed_hours"], "20.5")
 
     def test_visit_rows_parse_with_evv_fields(self):
         for packet in self.dataset.packets:
