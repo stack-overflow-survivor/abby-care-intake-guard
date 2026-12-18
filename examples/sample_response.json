@@ -1,0 +1,61 @@
+{
+  "packet_id": "packet_0001",
+  "state": "CO",
+  "rule_pack_version": "CO 2026.1",
+  "review_date": "2026-03-10",
+  "queue": "billing_hold",
+  "risk_score": 45,
+  "flag_count": 1,
+  "flags": [
+    {
+      "rule_id": "IG002",
+      "error_type": "hours_over_authorization",
+      "severity": "high",
+      "queue": "billing_hold",
+      "reason": "Billed hours total 24 exceeds authorized hours per week 20. Billing should hold the excess for review.",
+      "evidence": [
+        {
+          "field": "authorized_hours",
+          "value": "20",
+          "source_id": "packet_0001_prior_authorization",
+          "document_type": "prior_authorization",
+          "page_number": 1,
+          "span_start": 98,
+          "span_end": 128,
+          "span_text": "Authorized hours per week: 20."
+        },
+        {
+          "field": "billed_hours",
+          "value": "24",
+          "source_id": "packet_0001_visit_log",
+          "document_type": "visit_log",
+          "page_number": 1,
+          "span_start": 711,
+          "span_end": 734,
+          "span_text": "Billed hours total: 24."
+        }
+      ]
+    }
+  ],
+  "extracted_field_count": 29,
+  "visit_count": 5,
+  "verification": {
+    "supported": true,
+    "checks": [
+      {
+        "rule_id": "IG002",
+        "supported": true
+      }
+    ]
+  },
+  "tool_trace": [
+    "extract_fields",
+    "load_rule_pack",
+    "run_checks",
+    "score_risk",
+    "route_exception",
+    "verify_evidence"
+  ],
+  "latency_ms": 0.378,
+  "decision_boundary": "Human review routing only. No clinical or coverage decision."
+}
