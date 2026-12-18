@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "care-intake-guard"
+version = "0.1.0"
+description = "Flags Medicaid intake packet inconsistencies with cited evidence and routes exceptions for human review in Python"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+api = ["fastapi>=0.110", "uvicorn>=0.29"]
+
+[project.scripts]
+intake-guard = "intake_guard.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
