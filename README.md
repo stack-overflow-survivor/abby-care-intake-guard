@@ -15,6 +15,16 @@ Family caregiver intake packets combine eligibility letters, care plans, caregiv
 * **Edge cases planted**: Expired certification, hours above authorization, overlapping visits, dates outside the authorization window, identity mismatch, missing signature, diagnosis mismatch, visit verification gaps, stale rule version
 * **Success measure**: Planted error recall by type, false flag rate on clean packets, routing accuracy, citation span precision, and review latency
 
+## Visual Demo
+
+![Animated workflow from a Medicaid intake packet to a routed review decision](docs/demo.gif)
+
+| View | What Happens |
+| --- | --- |
+| Current problem | Intake packets hide billing and compliance risk across eligibility, care plan, certification, authorization, and visit records |
+| What I built | Field extraction with source spans, versioned state rule packs, cross document checks, risk scoring, and queue routing |
+| Result | Synthetic fixture planted error recall reached 100.0 percent with 0.0 percent false flags across 100 packets |
+
 ## System Architecture
 
 ```text
